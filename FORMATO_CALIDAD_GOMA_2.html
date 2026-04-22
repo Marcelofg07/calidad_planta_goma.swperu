@@ -1,0 +1,597 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Registro Parámetros - Operador de Goma</title>
+
+  <style>
+    :root{
+      /* ✅ ÚNICAMENTE PALETA SMURFIT KAPPA */
+      --sk-blue: #08B2FF;
+      --sk-navy: #00205B;
+
+      /* Neutros (para legibilidad en campo / luz de día) */
+      --bg: #F7FAFC;
+      --card: #FFFFFF;
+      --text: #0B1220;
+      --muted: #334155;
+      --border: #CBD5E1;
+      --shadow: 0 8px 18px rgba(2, 6, 23, .10);
+      --radius: 18px;
+
+      /* Estados */
+      --focus: rgba(8, 178, 255, .25);
+      --danger: #B91C1C;
+      --success: #166534;
+    }
+
+    * { box-sizing: border-box; }
+    body{
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 16px;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    .wrap{ max-width: 920px; margin: 0 auto; }
+
+    h1{
+      font-size: 1.2rem;
+      margin: 0 0 12px;
+      color: var(--sk-navy);
+      letter-spacing: .2px;
+    }
+
+    .card{
+      background: var(--card);
+      border: 2px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+
+    label{
+      display:block;
+      font-weight: 900;
+      margin-bottom: 8px;
+      color: var(--sk-navy);
+    }
+
+    .hint{
+      color: var(--muted);
+      font-size: .95rem;
+      margin-top: 8px;
+      line-height: 1.25rem;
+    }
+
+    select, input[type="text"], input[type="number"]{
+      width: 100%;
+      background: #FFFFFF;
+      border: 2px solid var(--border);
+      color: var(--text);
+      padding: 14px 12px;
+      border-radius: 14px;
+      outline: none;
+      font-size: 1.05rem;
+    }
+
+    select:focus, input:focus{
+      border-color: var(--sk-blue);
+      box-shadow: 0 0 0 5px var(--focus);
+    }
+
+    .row{
+      display:flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .row > *{ flex: 1 1 240px; min-width: 220px; }
+
+    .gridCards{
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 10px;
+    }
+
+    /* Tarjetas seleccionables (sin “TOCAR”) */
+    .toggleCard{
+      position: relative;
+      user-select: none;
+      cursor: pointer;
+      padding: 16px 12px;
+      border-radius: 16px;
+      border: 3px solid var(--border);
+      background: #FFFFFF;
+      transition: transform .06s ease, border-color .2s ease, box-shadow .2s ease, background .2s ease;
+      min-height: 64px;
+      display:flex;
+      align-items:center;
+      justify-content: center;
+      text-align:center;
+      font-weight: 1000;
+      font-size: 1.05rem;
+      color: var(--sk-navy);
+    }
+
+    .toggleCard:active{ transform: scale(.99); }
+
+    .toggleCard.selected{
+      background: rgba(8, 178, 255, .12);
+      border-color: var(--sk-blue);
+      box-shadow: 0 0 0 5px rgba(8, 178, 255, .18);
+    }
+
+    .subTitle{
+      margin: 0 0 8px;
+      font-size: 1.02rem;
+      letter-spacing: .2px;
+      font-weight: 1000;
+      color: var(--sk-navy);
+    }
+
+    .divider{
+      height:2px;
+      background: var(--border);
+      margin: 14px 0;
+      border-radius: 999px;
+    }
+
+    .fieldBlock{
+      margin-top: 12px;
+      padding: 14px;
+      border-radius: 16px;
+      border: 2px dashed rgba(0, 32, 91, .35);
+      background: #F8FAFC;
+    }
+
+    .fieldTitle{
+      font-weight: 1000;
+      margin-bottom: 10px;
+      color: var(--sk-navy);
+    }
+
+    .warn{
+      margin-top: 8px;
+      font-size: .95rem;
+      color: var(--danger);
+      font-weight: 900;
+      display:none;
+    }
+    .warn.show{ display:block; }
+
+    .ok{
+      margin-top: 10px;
+      font-size: .95rem;
+      font-weight: 1000;
+      color: var(--success);
+      display:none;
+    }
+    .ok.show{ display:block; }
+
+    .status{
+      margin-top: 10px;
+      font-size: .95rem;
+      font-weight: 1000;
+      color: var(--sk-navy);
+      display:none;
+    }
+    .status.show{ display:block; }
+
+    .btnRow{
+      display:flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+    }
+
+    button{
+      flex: 1 1 240px;
+      padding: 14px 14px;
+      border-radius: 16px;
+      border: 3px solid var(--sk-navy);
+      background: var(--sk-blue);
+      color: var(--sk-navy);
+      font-weight: 1100;
+      font-size: 1.05rem;
+      cursor: pointer;
+      transition: transform .06s ease, filter .2s ease;
+    }
+    button:hover{ filter: brightness(0.98); }
+    button:active{ transform: scale(.99); }
+    button:disabled{ opacity: .65; cursor: not-allowed; }
+
+    .secondary{
+      background: #FFFFFF;
+      border-color: var(--border);
+      color: var(--sk-navy);
+    }
+
+    @media (max-width: 520px){
+      .gridCards{ grid-template-columns: 1fr 1fr; }
+      .row > *{ min-width: 0; }
+    }
+  </style>
+</head>
+
+<body>
+<div class="wrap">
+  <h1>Formulario de Registro - Parámetros de Tanques</h1>
+  <!-- 1) Operador -->
+  <div class="card">
+    <label for="operadorSelect">1. Ingrese el nombre del Operador de Goma:</label>
+    <select id="operadorSelect">
+      <option value="" selected disabled>Seleccione una opción...</option>
+      <option value="DANTE PARICAHUA">DANTE PARICAHUA</option>
+      <option value="CARMEN UBALDO">CARMEN UBALDO</option>
+      <option value="__nuevo__">Nuevo</option>
+    </select>
+
+    <div id="nuevoOperadorBox" style="display:none; margin-top: 12px;">
+      <label for="nuevoOperadorInput">Ingrese el nombre del operador de goma:</label>
+      <input id="nuevoOperadorInput" type="text" placeholder="Escriba el nombre..." autocomplete="off" />
+    </div>
+
+    <div class="hint">Si elige “Nuevo”, se habilita un campo adicional para escribir el nombre.</div>
+  </div>
+
+  <!-- ✅ 0) Temperatura Tanque de Agua TVC (sin rangos) -->
+  <div class="card">
+    <label for="tvcTemp">2. Ingresa la temperatura del tanque de agua TVC:</label>
+    <input
+      id="tvcTemp"
+      type="number"
+      inputmode="numeric"
+      step="0.1"
+      placeholder="Ej: 25"
+    />
+    <div class="hint">No se valida rango. Solo ingresa el valor numérico.</div>
+  </div>
+  
+
+  <!-- 2) Selección de Tanques -->
+  <div class="card">
+    <label>3. Selecciona el tanque con los parámetros a registrar:</label>
+
+    <div class="gridCards" id="tanquesGrid">
+      <div class="toggleCard" data-group="tanques" data-value="1" role="checkbox" aria-checked="false" tabindex="0">
+        TANQUE 1
+      </div>
+      <div class="toggleCard" data-group="tanques" data-value="2" role="checkbox" aria-checked="false" tabindex="0">
+        TANQUE 2
+      </div>
+    </div>
+
+    <div class="hint">Puede seleccionar uno o ambos tanques.</div>
+  </div>
+
+  <!-- 3) Secciones por tanque (dinámico) -->
+  <div id="tanquesContainer"></div>
+
+  <div class="card">
+    <div class="btnRow">
+      <button type="button" id="btnEnviar">Enviar / Guardar</button>
+      <button type="button" class="secondary" id="btnLimpiar">Limpiar</button>
+    </div>
+
+    <div class="status" id="statusMsg"></div>
+    <div class="ok" id="okMsg">✅ Enviado correctamente.</div>
+    <div class="warn" id="sendWarn">⚠️ Complete los campos obligatorios. (Los rangos NO bloquean el envío)</div>
+
+  </div>
+</div>
+
+<script>
+  // =========================================================
+  // Power Automate: pega aquí tu "HTTP POST URL"
+  // =========================================================
+  const FLOW_URL = "https://default67d2558fa4af4478bc72d7585f436b.ad.environment.api.powerplatform.com:443/powerautomate/automations/direct/workflows/58fd1c79f85b4655a6a2320aedfc5e57/triggers/manual/paths/invoke?api-version=1&sp=%2Ftriggers%2Fmanual%2Frun&sv=1.0&sig=fhtcR_zwNqpsmLED8AACRt9dxfcym_o2U_3nB2SFHes";
+  // -------- Helpers UI ----------
+  function toggleCard(card, forcedState = null){
+    const isSelected = forcedState !== null ? forcedState : !card.classList.contains("selected");
+    card.classList.toggle("selected", isSelected);
+    card.setAttribute("aria-checked", String(isSelected));
+    return isSelected;
+  }
+
+  function getSelectedValues(group){
+    return [...document.querySelectorAll(`.toggleCard[data-group="${group}"].selected`)]
+      .map(el => el.dataset.value);
+  }
+
+  // -------- 0) TVC ----------
+  const tvcTemp = document.getElementById("tvcTemp");
+
+  // -------- 1) Operador: mostrar campo "Nuevo" ----------
+  const operadorSelect = document.getElementById("operadorSelect");
+  const nuevoOperadorBox = document.getElementById("nuevoOperadorBox");
+  const nuevoOperadorInput = document.getElementById("nuevoOperadorInput");
+
+  operadorSelect.addEventListener("change", () => {
+    const isNuevo = operadorSelect.value === "__nuevo__";
+    nuevoOperadorBox.style.display = isNuevo ? "block" : "none";
+    if(isNuevo) nuevoOperadorInput.focus();
+    else nuevoOperadorInput.value = "";
+  });
+
+  // -------- 2) Tanques: selección múltiple y render dinámico ----------
+  const tanquesGrid = document.getElementById("tanquesGrid");
+  const tanquesContainer = document.getElementById("tanquesContainer");
+
+  tanquesGrid.addEventListener("click", (e) => {
+    const card = e.target.closest(".toggleCard");
+    if(!card) return;
+    toggleCard(card);
+    renderTanques();
+  });
+
+  tanquesGrid.addEventListener("keydown", (e) => {
+    if(e.key !== "Enter" && e.key !== " ") return;
+    const card = e.target.closest(".toggleCard");
+    if(!card) return;
+    e.preventDefault();
+    toggleCard(card);
+    renderTanques();
+  });
+
+  function renderTanques(){
+    const selected = getSelectedValues("tanques");
+    tanquesContainer.innerHTML = "";
+    selected.forEach(t => tanquesContainer.appendChild(createTanqueSection(t)));
+  }
+
+  // -------- 3) Crear sección por tanque ----------
+  function createTanqueSection(tanqueNumber){
+    const wrap = document.createElement("div");
+    wrap.className = "card";
+    wrap.dataset.tanque = tanqueNumber;
+
+    wrap.innerHTML = `
+      <div class="subTitle">3. INGRESO DE PARÁMETROS DEL TANQUE ${tanqueNumber}</div>
+      <div class="hint">Selecciona parámetros. Si el valor está fuera del estándar, se mostrará advertencia, pero podrás enviar igual.</div>
+
+      <div class="gridCards" style="margin-top: 12px;">
+        <div class="toggleCard" data-group="param-${tanqueNumber}" data-value="punto_gel" role="checkbox" aria-checked="false" tabindex="0">
+          PUNTO GEL
+        </div>
+        <div class="toggleCard" data-group="param-${tanqueNumber}" data-value="temp_visc" role="checkbox" aria-checked="false" tabindex="0">
+          TEMPERATURA Y VISCOSIDAD
+        </div>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="fieldBlock" data-field="punto_gel" style="display:none;">
+        <div class="fieldTitle">PUNTO GEL</div>
+        <label for="pg_${tanqueNumber}">Ingrese el valor de temperatura obtenido en la prueba de punto gel:</label>
+        <input id="pg_${tanqueNumber}" type="number" inputmode="numeric" step="0.1" placeholder="Ej: 60" />
+        <div class="warn" id="warn_pg_${tanqueNumber}">⚠️ Rango óptimo Punto Gel: <b>59 a 62</b> (solo advertencia).</div>
+      </div>
+
+      <div class="fieldBlock" data-field="temp_visc" style="display:none;">
+        <div class="fieldTitle">TEMPERATURA Y VISCOSIDAD</div>
+
+        <div class="row">
+          <div>
+            <label for="temp_${tanqueNumber}">Temperatura:</label>
+            <input id="temp_${tanqueNumber}" type="number" inputmode="numeric" step="0.1" placeholder="Ej: 40" />
+            <div class="warn" id="warn_temp_${tanqueNumber}">⚠️ Rango óptimo Temperatura: <b>38 a 42</b> (solo advertencia).</div>
+          </div>
+
+          <div>
+            <label for="visc_${tanqueNumber}">Viscosidad:</label>
+            <input id="visc_${tanqueNumber}" type="number" inputmode="numeric" step="0.1" placeholder="Ej: 28" />
+            <div class="warn" id="warn_visc_${tanqueNumber}">⚠️ Rango óptimo Viscosidad: <b>21 a 34</b> (solo advertencia).</div>
+          </div>
+        </div>
+      </div>
+    `;
+
+    // toggles parámetros
+    const paramCards = wrap.querySelectorAll(`.toggleCard[data-group="param-${tanqueNumber}"]`);
+    paramCards.forEach(card => {
+      card.addEventListener("click", () => {
+        toggleCard(card);
+        updateFieldsVisibility(wrap, tanqueNumber);
+      });
+
+      card.addEventListener("keydown", (e) => {
+        if(e.key !== "Enter" && e.key !== " ") return;
+        e.preventDefault();
+        toggleCard(card);
+        updateFieldsVisibility(wrap, tanqueNumber);
+      });
+    });
+
+    // validaciones SOLO para mostrar advertencias (no bloquean envío)
+    const pgInput = wrap.querySelector(`#pg_${tanqueNumber}`);
+    const tempInput = wrap.querySelector(`#temp_${tanqueNumber}`);
+    const viscInput = wrap.querySelector(`#visc_${tanqueNumber}`);
+
+    pgInput.addEventListener("input", () => showWarnIfOutOfRange(pgInput, 59, 62, wrap.querySelector(`#warn_pg_${tanqueNumber}`)));
+    tempInput.addEventListener("input", () => showWarnIfOutOfRange(tempInput, 38, 42, wrap.querySelector(`#warn_temp_${tanqueNumber}`)));
+    viscInput.addEventListener("input", () => showWarnIfOutOfRange(viscInput, 21, 34, wrap.querySelector(`#warn_visc_${tanqueNumber}`)));
+
+    return wrap;
+  }
+
+  function updateFieldsVisibility(section, tanqueNumber){
+    const selectedParams = [...section.querySelectorAll(`.toggleCard[data-group="param-${tanqueNumber}"].selected`)]
+      .map(el => el.dataset.value);
+
+    section.querySelector(`[data-field="punto_gel"]`).style.display =
+      selectedParams.includes("punto_gel") ? "block" : "none";
+
+    section.querySelector(`[data-field="temp_visc"]`).style.display =
+      selectedParams.includes("temp_visc") ? "block" : "none";
+  }
+
+  function showWarnIfOutOfRange(inputEl, min, max, warnEl){
+    const v = inputEl.value;
+    if(v === "" || v === null){
+      warnEl.classList.remove("show");
+      return;
+    }
+    const num = Number(v);
+    const out = Number.isNaN(num) || num < min || num > max;
+    warnEl.classList.toggle("show", out);
+  }
+
+  // -------- Mensajes envío ----------
+  const okMsg = document.getElementById("okMsg");
+  const sendWarn = document.getElementById("sendWarn");
+  const statusMsg = document.getElementById("statusMsg");
+
+  function clearMsgs(){
+    okMsg.classList.remove("show");
+    sendWarn.classList.remove("show");
+    statusMsg.classList.remove("show");
+    statusMsg.textContent = "";
+  }
+
+  function setStatus(text){
+    statusMsg.textContent = text;
+    statusMsg.classList.add("show");
+  }
+
+  // -------- Construir payload ----------
+  function buildPayload(){
+    const operador = (operadorSelect.value === "__nuevo__")
+      ? nuevoOperadorInput.value.trim()
+      : operadorSelect.value;
+
+    const tanques = getSelectedValues("tanques");
+
+    return {
+      tvc_temperatura: tvcTemp.value, // ✅ nuevo
+      operador,
+      fechaHoraISO: new Date().toISOString(),
+      tanques: tanques.map(t => {
+        const sec = document.querySelector(`.card[data-tanque="${t}"]`);
+        const params = [...sec.querySelectorAll(`.toggleCard[data-group="param-${t}"].selected`)]
+          .map(x => x.dataset.value);
+
+        const entry = { tanque: Number(t), parametros: {} };
+
+        if(params.includes("punto_gel")){
+          entry.parametros.punto_gel = sec.querySelector(`#pg_${t}`).value;
+        }
+        if(params.includes("temp_visc")){
+          entry.parametros.temperatura = sec.querySelector(`#temp_${t}`).value;
+          entry.parametros.viscosidad = sec.querySelector(`#visc_${t}`).value;
+        }
+        return entry;
+      })
+    };
+  }
+
+  // ✅ Validación: SOLO campos obligatorios, NO rangos
+  function validarCamposObligatorios(){
+    const operadorVal = (operadorSelect.value === "__nuevo__")
+      ? nuevoOperadorInput.value.trim()
+      : operadorSelect.value;
+
+    if(!tvcTemp.value) return false;
+    if(!operadorVal) return false;
+
+    const tanques = getSelectedValues("tanques");
+    if(tanques.length === 0) return false;
+
+    for(const t of tanques){
+      const sec = document.querySelector(`.card[data-tanque="${t}"]`);
+      const params = [...sec.querySelectorAll(`.toggleCard[data-group="param-${t}"].selected`)]
+        .map(x => x.dataset.value);
+
+      if(params.length === 0) return false;
+
+      if(params.includes("punto_gel")){
+        const pg = sec.querySelector(`#pg_${t}`);
+        if(pg.value === "") return false;
+      }
+
+      if(params.includes("temp_visc")){
+        const temp = sec.querySelector(`#temp_${t}`);
+        const visc = sec.querySelector(`#visc_${t}`);
+        if(temp.value === "" || visc.value === "") return false;
+      }
+    }
+    return true;
+  }
+
+  // Envío compatible (urlencoded con payload)
+  async function sendToFlow(payload){
+    const body = new URLSearchParams({ payload: JSON.stringify(payload) }).toString();
+
+    const res = await fetch(FLOW_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/x-www-form-urlencoded;charset=UTF-8" },
+      body
+    });
+
+    // Intentar leer el texto (a veces viene vacío, pero ayuda mucho)
+    const txt = await res.text().catch(() => "");
+    return { ok: res.ok, status: res.status, statusText: res.statusText, text: txt };
+  }
+
+  // -------- Botones ----------
+  const btnEnviar = document.getElementById("btnEnviar");
+  const btnLimpiar = document.getElementById("btnLimpiar");
+
+  btnEnviar.addEventListener("click", async () => {
+    clearMsgs();
+
+    if(!validarCamposObligatorios()){
+      sendWarn.classList.add("show");
+      setStatus("Complete los campos obligatorios (TVC, operador, tanque(s), parámetros y valores).");
+      return;
+    }
+
+    const payload = buildPayload();
+
+    // Si no hay FLOW_URL, solo mostramos el JSON por consola
+    if(FLOW_URL === "PEGAR_AQUI_TU_HTTP_POST_URL"){
+      console.log("PAYLOAD LISTO (sin enviar):", payload);
+      okMsg.classList.add("show");
+      setStatus("Listo. (No se envió: falta configurar FLOW_URL). Revisa consola F12.");
+      return;
+    }
+
+    try{
+      btnEnviar.disabled = true;
+      setStatus("Enviando...");
+
+      const res = await sendToFlow(payload);
+
+      okMsg.classList.add("show");
+      setStatus(res && res.ok ? "Enviado (OK)." : "Enviado (sin confirmar respuesta). Revisa el historial del Flow.");
+    } catch (e){
+      sendWarn.classList.add("show");
+      setStatus("Error enviando. Verifica URL del Flow y conectividad.");
+      console.error(e);
+    } finally {
+      btnEnviar.disabled = false;
+    }
+  });
+
+  btnLimpiar.addEventListener("click", () => {
+    clearMsgs();
+
+    // TVC
+    tvcTemp.value = "";
+
+    // Operador
+    operadorSelect.value = "";
+    nuevoOperadorInput.value = "";
+    nuevoOperadorBox.style.display = "none";
+
+    // Tanques
+    document.querySelectorAll(`.toggleCard[data-group="tanques"]`).forEach(c => toggleCard(c, false));
+    tanquesContainer.innerHTML = "";
+  });
+</script>
+</body>
+</html>
